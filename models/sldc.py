@@ -15,6 +15,16 @@ from models.kadc import KADC
 from models.kadc_t1 import KADCT1
 from models.kadc_t2 import KADCT2
 from models.kadc_x1 import KADCX1
+from models.kadc_kf import KADCKF, KADCKF2
+from models.kadc_arc import KADCARC, KADCARCG
+from models.kadc_acf import KADCACF
+from models.kadc_acf_abl import KADCACFAbl
+from models.kadc_racf import KADCRACF
+from models.kadc_rf import KADCRF
+from models.kadc_rf_abl import KADCRFAbl
+from models.kadc_m1 import KADCM1
+from models.kadc_m2 import KADCM2
+from models.kadc_b import KADCB
 from models.lbr_utils import xprime, head_from_xprime
 import time
 from utils.toolkit import tensor2numpy, accuracy
@@ -141,7 +151,7 @@ class SLDC(BaseLearner):
         self.replay_ckpt = args.get('replay_ckpt')
         self.save_stats = not args.get('no_save_stats', False)
         assert not (args.get('kadc') and args.get('lbr')), 'KADC and LBR both use the extraction hook'
-        kadc_cls = KADCX1 if args.get('kadc_x1') else KADCT2 if args.get('kadc_t2') else KADCT1 if args.get('kadc_t1') else KADC
+        kadc_cls = KADCB if args.get('kadc_b') else KADCM2 if args.get('kadc_m2') else KADCM1 if args.get('kadc_m1') else KADCRFAbl if args.get('kadc_rf_abl') else KADCRF if args.get('kadc_rf') else KADCRACF if args.get('kadc_racf') else KADCACFAbl if args.get('kadc_acf_abl') else KADCACF if args.get('kadc_acf') else KADCARCG if args.get('kadc_arcg') else KADCARC if args.get('kadc_arc') else KADCKF2 if args.get('kadc_kf2') else KADCKF if args.get('kadc_kf') else KADCX1 if args.get('kadc_x1') else KADCT2 if args.get('kadc_t2') else KADCT1 if args.get('kadc_t1') else KADC
         self.kadc = kadc_cls(args, self.sldc_compensator, self._network.convnet) if args.get('kadc') else None
 
     def save_checkpoint(self, filename):
